@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ClubName } from "@/components/ClubName";
-import { ConditionMeter } from "@/components/ConditionMeter";
+import { KitFacts, KitHeading, KitPrice, KitStory, SellerCard } from "@/components/kit/KitDetails";
 import { KitImage } from "@/components/KitImage";
 import { ListingCard } from "@/components/ListingCard";
 import { TryOnPanel } from "@/components/tryon/TryOnPanel";
 import { publicFileExists } from "@/lib/assets";
 import { toCatalogItem } from "@/lib/catalog";
 import { demoModels } from "@/lib/demo-models";
-import { formatPrice, formatSticker } from "@/lib/format";
+import { formatSticker } from "@/lib/format";
 import { getListing, listings } from "@/lib/listings";
 
 export function generateStaticParams() {
@@ -67,33 +66,11 @@ export default async function KitPage(props: PageProps<"/kits/[id]">) {
         </div>
 
         <div className="flex flex-col gap-6">
-          <div>
-            <p className="font-mono text-sm uppercase tracking-widest text-ink-faint">
-              {listing.country} · {listing.year}
-            </p>
-            <div className="mt-2">
-              <ClubName listing={listing} as="h1" size="lg" />
-            </div>
-          </div>
+          <KitHeading listing={listing} />
 
-          <p className="font-display text-4xl font-bold">{formatPrice(listing.price)}</p>
+          <KitPrice price={listing.price} />
 
-          <dl className="grid grid-cols-2 gap-4 rounded-xl border-[1.5px] border-ink/15 bg-card/60 p-4 text-sm">
-            <div>
-              <dt className="text-ink-faint">Size</dt>
-              <dd className="mt-0.5 text-lg font-semibold">{listing.size}</dd>
-            </div>
-            <div>
-              <dt className="text-ink-faint">Era</dt>
-              <dd className="mt-0.5 text-lg font-semibold">{listing.era}</dd>
-            </div>
-            <div className="col-span-2">
-              <dt className="mb-1 text-ink-faint">Condition</dt>
-              <dd>
-                <ConditionMeter condition={listing.condition} withNote />
-              </dd>
-            </div>
-          </dl>
+          <KitFacts listing={listing} />
 
           <TryOnPanel
             kit={{
@@ -109,30 +86,9 @@ export default async function KitPage(props: PageProps<"/kits/[id]">) {
             models={models}
           />
 
-          <section aria-labelledby="story-heading">
-            <h2 id="story-heading" className="font-display text-sm uppercase tracking-wider text-ink-soft">
-              The story
-            </h2>
-            <p className="mt-2 text-base leading-relaxed">{listing.story}</p>
-          </section>
+          <KitStory story={listing.story} />
 
-          <section aria-labelledby="seller-heading" className="sticker flex items-center gap-4 p-5">
-            <div
-              aria-hidden="true"
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-teal font-display text-lg font-bold uppercase text-paper"
-            >
-              {listing.seller.nickname.slice(0, 1)}
-            </div>
-            <div className="min-w-0">
-              <h2 id="seller-heading" className="sr-only">
-                Seller
-              </h2>
-              <p className="truncate font-semibold">@{listing.seller.nickname}</p>
-              <p className="text-sm text-ink-soft">
-                {listing.seller.city}, {listing.country} · Demo seller
-              </p>
-            </div>
-          </section>
+          <SellerCard listing={listing} note="Demo seller" />
         </div>
       </div>
 

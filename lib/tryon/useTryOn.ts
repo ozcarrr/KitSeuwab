@@ -122,7 +122,13 @@ function createEngine(setState: Dispatch<SetStateAction<TryOnState>>) {
     const form = new FormData();
     form.set("consent", "true");
     form.set("clickId", s.clickId);
-    form.set("listingId", s.req.listingId);
+    if (s.req.garment) {
+      // A listing made in this browser: the server has never seen it, so send the photo itself.
+      form.set("garment", s.req.garment.blob, "garment.jpg");
+      form.set("garmentTitle", s.req.garment.title);
+    } else {
+      form.set("listingId", s.req.listingId);
+    }
     if (s.prepared) form.set("person", s.prepared, "person.jpg");
     else if (s.req.person.kind === "preset") form.set("personPreset", s.req.person.modelId);
     if (s.req.mockScenario) form.set("mockScenario", s.req.mockScenario);

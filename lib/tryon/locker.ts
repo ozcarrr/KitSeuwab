@@ -1,58 +1,20 @@
 /**
  * The shopper's "locker" of saved try-on results, kept on their device only.
  * Metadata: localStorage "kitseuwab.locker.v1" (JSON array, cheap to list).
- * Bytes: IndexedDB db "kitseuwab", store "results", key = id. Blobs are stored
+ * Bytes: IndexedDB db "kitseuwab", store "results", key = id (opened via lib/idb.ts). Blobs are stored
  * unchanged so the embedded XMP AI label survives. The shopper's own photo is
  * never stored: only the generated result, with personRef "upload".
  * Everything fails soft (SSR, private mode, quota); only saveToLocker throws.
  */
+import { withStore as withSharedStore } from "@/lib/idb";
 import type { LockerEntry, TryOnResult } from "./types";
 
 const META_KEY = "kitseuwab.locker.v1";
-const DB_NAME = "kitseuwab";
 const STORE = "results";
 
-let dbPromise: Promise<IDBDatabase | null> | null = null;
-
-function openDb(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === "undefined") return Promise.resolve(null);
-  dbPromise ??= new Promise<IDBDatabase | null>((resolve) => {
-    try {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
-      };
-      req.onsuccess = () => {
-        const db = req.result;
-        db.onversionchange = () => {
-          db.close();
-          dbPromise = null;
-        };
-        resolve(db);
-      };
-      req.onerror = () => resolve(null);
-      req.onblocked = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  }).then((db) => {
-    if (!db) dbPromise = null; // let a later call try again
-    return db;
-  });
-  return dbPromise;
-}
-
-async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await openDb();
-  if (!db) throw new Error("IndexedDB unavailable");
-  return new Promise<T>((resolve, reject) => {
-    const tx = db.transaction(STORE, mode);
-    const req = run(tx.objectStore(STORE));
-    // Resolve on commit, not on request success, so a quota abort is never reported as saved.
-    tx.oncomplete = () => resolve(req.result);
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
-  });
+/** Same contract as before the shared opener: resolve on commit, reject on any failure. */
+function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  return withSharedStore<T>(STORE, mode, run);
 }
 
 function readMeta(): LockerEntry[] {

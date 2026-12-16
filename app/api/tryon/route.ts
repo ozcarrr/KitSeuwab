@@ -66,6 +66,10 @@ async function readGarment(form: FormData): Promise<{ garment: ImageInput; title
     return { garment: { kind: "static", publicPath: listing.garmentImage }, title: listing.title };
   }
   const file = await fileBytes(form.get("garment"));
-  if (file) return { garment: { kind: "bytes", ...file }, title: String(form.get("garmentTitle") ?? "Vintage football jersey") };
+  if (file) {
+    // Clothsy caps the title at 120 chars; it only guides placement, so trim rather than reject.
+    const raw = String(form.get("garmentTitle") ?? "").replace(/\s+/g, " ").trim();
+    return { garment: { kind: "bytes", ...file }, title: (raw || "Vintage football jersey").slice(0, 120) };
+  }
   throw new GuardError("INVALID_REQUEST", "Choose a kit to try on.");
 }

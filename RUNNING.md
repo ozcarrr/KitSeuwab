@@ -3,22 +3,22 @@
 Read this first each session. Resume in 2 minutes: **Status → Next step → Open questions**.
 
 ## Status (2026-12-15)
-- **Phase:** P0 ✅ (committed). P2 ✅ and **P3 ✅** (try-on UI end to end in mock mode). Both are uncommitted.
-  P1 waits for the API key (requested 2026-12-15).
+- **Phase:** P0, P2, P3 ✅ (committed). **P4 ✅** (sell flow, uncommitted). P1 waits for the API key (requested 2026-12-15).
 - **Mode:** `MOCK_MODE=true`. **0 credits spent.**
-- `npm run build` ✅ · `npm run lint` ✅ · all 8 mock scenarios checked in headless Chromium at 390, 1366×768 and 1366×900 (see "Verification P3 (QA)").
-- P3 was built by an orchestrator plus 3 subagents: a pipeline agent (`lib/tryon/*`), a UI agent (`components/tryon/*`) and a QA agent.
-  The binding contract between them is `lib/tryon/types.ts`.
+- `npm run build` ✅ · `npm run lint` ✅ · no key in client bundles · P4 checked in headless Chromium at 390×844 and 1366×900 (see "Verification P4 (QA)").
+- P4 was built by an orchestrator plus 2 subagents (one builder, one QA). The binding contract is `lib/sell/types.ts`.
 
 ## Next step
 1. **When the key arrives → P1:** 1–2 confirmed live credits. Test a flat-lay vs a ghost-mannequin kit photo on demo model A, through the real UI.
    - Needs `public/models/model-a.jpg` and `public/garments/shiokaze-1994-home.jpg`.
    - `.env.local`: `MOCK_MODE=false`, `MAX_LIVE_TRYONS=1`, `CREDIT_FLOOR=85`.
-2. **Meanwhile → P4:** the sell flow (upload kit photos + metadata form with an original-script name field). Listings go in localStorage and images in IndexedDB, with try-on enabled.
-   - `/api/tryon` already accepts a `garment` file plus `garmentTitle`.
-3. Open from QA:
-   - A result survives closing the dialog but not a page reload. It is reachable again once the P5 locker page exists.
-   - The over-4.4 MB result fallback is untested, because mock mode can't produce one.
+2. **Meanwhile → P5:** the locker page (saved try-ons, side-by-side compare, share card canvas → PNG with a visible AI badge, plus Download of the original file).
+   `lib/tryon/locker.ts` already stores entries; P5 needs the page and a header link.
+3. Open items:
+   - A try-on result survives closing the dialog but not a page reload. It will be reachable again once the P5 locker page exists.
+   - The over-4.4 MB result fallback is untested.
+   - An IndexedDB upgrade that another open tab blocks shows the error "private mode or out of space", which is misleading. `lib/idb.ts` could expose a "blocked" reason. This only affects tabs still running a build from before P3.
+   - Add the fictional names used in copy to the web check: 月見坂ローヴァーズ / Tsukimizaka Rovers.
 
 ## Credit ledger (100 total)
 Budget: ≤15 dev tests · ~6 cached demo results · ~10 video takes · ≥50 judge reserve.
@@ -105,6 +105,24 @@ The server also logs every live event as `[clothsy-ledger] {...}` (Vercel logs) 
   IndexedDB `kitseuwab`/`results` keyed by jobId. Never stores the shopper's photo (`personRef` is
   `preset:<id>` or `upload`). Refuses empty blobs (remote-URL fallback results).
 
+### P4 sell flow
+- **Listings live in the seller's browser only:**
+  - Metadata is in localStorage `kitseuwab.listings.v1`, the seller profile in `kitseuwab.seller.v1`, and photos in IndexedDB `kitseuwab`/`garments`.
+  - The UI says so plainly. There are no accounts and no server storage, so the $0 and privacy story still holds.
+- **IndexedDB v2:** `lib/idb.ts` is the one shared opener (stores `results` and `garments`). A v1 database is upgraded and its locker results are kept.
+- **Ids:** listings are `u-<uuid>` and photos `<listing id>-p<n>`. Photo p0 is the front shot and is the only one sent to try-on.
+  Sale listings are routed to `/kit?id=…` (client-rendered, noindex). Seed listings stay on the static `/kits/[id]` pages.
+- **Seller photos:** they go through the same image-prep step as person photos (`prepareImage`): upright, EXIF/GPS stripped, ≤1600 px, JPEG ≤4 MB, short side ≥400 px.
+- **Try-on with a user kit:** the request sends `garment` + `garmentTitle` instead of `listingId`. The server trims the title to 120 chars. Dedupe uses sha256 of the garment bytes.
+- **Try-on title:** built from fields the seller picks (year, named colours, pattern, sleeves), e.g.
+  "1996 retro-style football jersey, teal with a white diagonal sash, short sleeves", instead of free text.
+- **Form rules:**
+  - Year 1980–2009, which maps to an era. Whole-dollar prices from $5 to $2000.
+  - A romanization is required. It is copied automatically from a Latin-script name, and it must contain at least one Latin letter.
+  - An "Other" language code is canonicalised.
+  - The ownership checkbox is required (own the kit, took the photos, no people in them).
+- **Sold listings** leave the catalog but stay under "Your listings" with Relist. The catalog, the hero stats and other tabs update live, via the `storage` event and a same-tab event.
+
 ## Open questions (for you)
 1. **Git:** repo on `main`, remote `origin` = https://github.com/ozcarrr/KitSeuwab.git. Per your global
    rules I never commit. Suggested P2 commit: `feat: catalog with url filters, listing pages and sticker-album design`.
@@ -175,3 +193,36 @@ Scripts: `/tmp/claude-1000/s/489543312215/scratchpad/qa/`, screenshots: `/tmp/cl
 - `lib/clothsy.ts` `toApiError` sends the generic "Please try again in a minute" text even when `retryAfter` is a few seconds. The client now covers this. A server-side fix would build the message from `retryAfter`.
 - The success → reopen flow keeps the result in memory only. Once the page is reloaded, the result is reachable only through the locker (P5).
 - Not tested in a browser: real touch drag on the slider inside a scrolling sheet, and the remote-URL (>4.4 MB) result fallback, which can't be produced in mock mode.
+
+## Verification P4 (QA)
+Mock mode, `next start -p 3302`, headless Chromium over CDP at 390×844 and 1366×900. 0 credits spent.
+Scripts and screenshots: `/tmp/claude-1000/s/489543312215/scratchpad/p4qa/`.
+
+**Checks (all pass):**
+- **IndexedDB:** a v1 database with a locker result upgrades to v2 and keeps it. With an old v1 tab open, publishing fails softly with nothing written, and works after that tab closes.
+- **Double submit:** 3 submits in the same tick create exactly 1 listing.
+- **Validation:** every message was checked: year limits, price limits, story limit and counter, nickname and city, "Other" language code, attestation.
+  The error summary takes focus and each of its links focuses the right field. Every control has a label.
+- **RTL and CJK:** Arabic and Japanese names keep the right `lang` and direction in the form, on cards and in headings. The automatic romanization copy works.
+- **Photos:**
+  - A photo with EXIF Orientation=6 and GPS is stored upright with no EXIF or GPS data.
+  - A transparent PNG gets a white background.
+  - HEIC, .txt and too-small files each get their own friendly message.
+  - At most 4 photos. Move, Make front and Remove all work, and focus is kept.
+- **Try-on on a user kit:** success, garment_rejected, failed and rate_limited all work. The request carries the front photo and `garmentTitle`, with no `listingId`.
+  Seed kits still send `listingId`. The locker saves results with the `u-` id.
+- **Kit page:** the new-listing banner (shown once, then `?new=1` is removed), gallery, sold and relist, not found, and "Try-on is off" when the photos are missing.
+- **Catalog:** user listings work with search, filters, sort and the country list, and carry the "Your listing" badge. Sold listings are left out. CLS is 0.
+- **Other tabs:** creating, marking sold and removing a listing in one tab shows up in another tab without a reload.
+
+**QA fixes:** 8 in total.
+1. A reload no longer shows the new-listing banner again.
+2. The hero stats now include this browser's listings.
+3. A double submit can no longer get past the guard (it is now a ref).
+4. "12.50" no longer becomes $1250.
+5. Focus no longer gets lost after Make front or Remove.
+6. The error-summary link for photos now works when 4 photos are chosen.
+7. A photo that finishes preparing after you leave the page no longer leaks its preview URL.
+8. The drawn-kit fallback is the right size in thumbnails.
+
+**Not tested:** `next dev` (StrictMode), a real storage-quota error, touch drag, and an uploaded person photo together with a user kit (code review only).

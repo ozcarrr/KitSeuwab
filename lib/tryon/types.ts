@@ -34,7 +34,13 @@ export type PersonSource =
   | { kind: "preset"; modelId: string }; // id from lib/demo-models.ts
 
 export interface TryOnRequest {
+  /** Seed listing id, or a user listing id (then kept for locker metadata only). */
   listingId: string;
+  /**
+   * P4: a listing made in this browser. When present, the form sends `garment` (file
+   * "garment.jpg") + `garmentTitle` INSTEAD of `listingId`. Seed listings leave it out.
+   */
+  garment?: { blob: Blob; title: string };
   person: PersonSource;
   /** Must be true: the UI only calls start() after the consent checkbox is ticked. */
   consent: true;

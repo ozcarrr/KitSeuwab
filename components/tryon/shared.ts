@@ -1,6 +1,6 @@
 import type { KitArt } from "@/lib/listings";
 
-/** The bits of a listing the try-on UI needs (serializable, passed from the server page). */
+/** The bits of a listing the try-on UI needs (serializable when passed from a server page). */
 export interface TryOnKit {
   id: string;
   year: number;
@@ -10,6 +10,13 @@ export interface TryOnKit {
   garmentImage: string;
   hasImage: boolean;
   art: KitArt;
+  /**
+   * Listings made in this browser only (client-rendered page): the front photo and its
+   * try-on description, sent instead of the listing id. Seed listings leave both out.
+   */
+  garment?: { blob: Blob; title: string };
+  /** Object URL of the front photo, shown instead of the drawn kit in the try-on UI. */
+  imageUrl?: string;
 }
 
 /** A demo model with a server-checked flag telling whether its photo exists in /public. */

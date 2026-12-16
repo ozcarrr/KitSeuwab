@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { Catalog } from "@/components/catalog/Catalog";
 import { CatalogGrid } from "@/components/catalog/CatalogGrid";
+import { HeroStats } from "@/components/HeroStats";
 import { ListingCard } from "@/components/ListingCard";
 import { catalogItems } from "@/lib/catalog";
-import { listings } from "@/lib/listings";
+import { countries, listings } from "@/lib/listings";
 
 export default function Home() {
   const items = catalogItems();
-  const countryCount = new Set(listings.map((l) => l.country)).size;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -22,20 +22,7 @@ export default function Home() {
           Collectors sell to collectors across borders. Every kit has a free AI try-on, so you can see the fit
           on yourself before you buy. Each club keeps its name in its own language and script.
         </p>
-        <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
-          <div className="flex gap-2">
-            <dt className="text-ink-faint">Kits</dt>
-            <dd className="font-semibold">{items.length}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="text-ink-faint">Countries</dt>
-            <dd className="font-semibold">{countryCount}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="text-ink-faint">Try-on</dt>
-            <dd className="font-semibold">on every kit</dd>
-          </div>
-        </dl>
+        <HeroStats seedCount={items.length} seedCountries={countries(listings)} />
       </section>
 
       {/* The fallback is the full, unfiltered grid, so the first paint already has every kit. */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KitArt } from "@/components/KitArt";
+import { KitThumb } from "./KitThumb";
 import type { TryOnPhase } from "@/lib/tryon/types";
 import { btnSecondary, type TryOnKit } from "./shared";
 
@@ -54,7 +54,7 @@ export function ProgressView({
   return (
     <div className="flex flex-col items-center gap-6 py-2 text-center">
       <div className="relative grid h-40 w-40 place-items-center rounded-full bg-paper-deep">
-        <KitArt art={kit.art} uid={`progress-${kit.id}`} className="h-28 w-28 motion-safe:animate-[pulse_2.4s_ease-in-out_infinite]" />
+        <KitThumb kit={kit} uid={`progress-${kit.id}`} className="h-28 w-28 motion-safe:animate-[pulse_2.4s_ease-in-out_infinite]" />
         <span className="absolute inset-0 rounded-full border-4 border-teal/20 border-t-teal motion-safe:animate-spin" aria-hidden="true" />
       </div>
 

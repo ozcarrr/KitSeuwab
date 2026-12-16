@@ -14,10 +14,24 @@ import {
   filtersToParams,
   type Filters,
 } from "@/lib/listings";
+import { useUserListings } from "@/lib/sell/store";
+import type { UserListing } from "@/lib/sell/types";
 import { ListingCard, type CatalogItem } from "../ListingCard";
 import { CatalogGrid } from "./CatalogGrid";
 
-export function Catalog({ items }: { items: CatalogItem[] }) {
+function toLocalItem(l: UserListing): CatalogItem {
+  return { ...l, hasImage: false, sticker: 0, local: { photoId: l.photoIds[0] } };
+}
+
+export function Catalog({ items: seedItems }: { items: CatalogItem[] }) {
+  // Listings made in this browser join after hydration (the server fallback stays seed-only).
+  // Sold ones stay out of the catalog; the seller still sees them under "Your listings".
+  const userListings = useUserListings();
+  const items = useMemo(() => {
+    const active = (userListings ?? []).filter((l) => l.status === "active");
+    return active.length ? [...seedItems, ...active.map(toLocalItem)] : seedItems;
+  }, [seedItems, userListings]);
+
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

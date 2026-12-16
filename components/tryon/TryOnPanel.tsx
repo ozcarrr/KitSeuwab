@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KitArt } from "@/components/KitArt";
 import type { MockScenario, TryOnPhase } from "@/lib/tryon/types";
 import { useTryOn } from "@/lib/tryon/useTryOn";
 import { ErrorView } from "./ErrorView";
+import { KitThumb } from "./KitThumb";
 import { ModelArt } from "./ModelArt";
 import { Onboarding, ONBOARDED_KEY } from "./Onboarding";
 import { ProgressView } from "./ProgressView";
@@ -81,6 +81,7 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
     setWaitedMs(0);
     tryOn.start({
       listingId: kit.id,
+      ...(kit.garment ? { garment: kit.garment } : {}),
       person: person.kind === "preset" ? { kind: "preset", modelId: person.modelId } : { kind: "file", file: person.file },
       consent: true,
       mockScenario,
@@ -170,7 +171,7 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
         <div aria-hidden="true" className="hidden shrink-0 items-end gap-1 min-[380px]:flex">
           <ModelArt className="h-20 w-12 rounded-md" />
           <span className="pb-6 text-mustard">→</span>
-          <KitArt art={kit.art} uid={`teaser-${kit.id}`} className="h-14 w-14" />
+          <KitThumb kit={kit} uid={`teaser-${kit.id}`} className="h-14 w-14" />
         </div>
       </div>
       <div className="px-5 pb-5">
