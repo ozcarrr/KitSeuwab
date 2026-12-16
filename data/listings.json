@@ -14,7 +14,16 @@
     "story": "Worn for one season of Sunday-league matches, then folded away in a drawer for thirty years. Teal sash, original stitching.",
     "garmentImage": "/garments/shiokaze-1994-home.jpg",
     "title": "1994 retro-style football jersey, white with diagonal teal sash, short sleeves",
-    "seller": { "nickname": "kitkeeper_ren", "city": "Osaka" }
+    "seller": {
+      "nickname": "kitkeeper_ren",
+      "city": "Osaka"
+    },
+    "art": {
+      "base": "#f7f5ef",
+      "accent": "#1f8a8a",
+      "pattern": "sash",
+      "sleeves": "short"
+    }
   },
   {
     "id": "eichenhain-1988-away",
@@ -31,7 +40,16 @@
     "story": "Away shirt from a cup run that ended in the quarter-finals. Small fade on the cuffs, otherwise sharp.",
     "garmentImage": "/garments/eichenhain-1988-away.jpg",
     "title": "1988 retro-style football jersey, forest green with thin white pinstripes, collared, short sleeves",
-    "seller": { "nickname": "trikot_tobi", "city": "Leipzig" }
+    "seller": {
+      "nickname": "trikot_tobi",
+      "city": "Leipzig"
+    },
+    "art": {
+      "base": "#1f4d36",
+      "accent": "#eef0ea",
+      "pattern": "pinstripes",
+      "sleeves": "short"
+    }
   },
   {
     "id": "faro-del-alba-1997-home",
@@ -48,7 +66,16 @@
     "story": "Bought at the club shop on the day they won promotion. Never washed in a machine.",
     "garmentImage": "/garments/faro-del-alba-1997-home.jpg",
     "title": "1997 retro-style football jersey, sunset orange with navy V-neck collar, short sleeves",
-    "seller": { "nickname": "camisetas_lu", "city": "Valencia" }
+    "seller": {
+      "nickname": "camisetas_lu",
+      "city": "Valencia"
+    },
+    "art": {
+      "base": "#e8743b",
+      "accent": "#1d2a4d",
+      "pattern": "plain",
+      "sleeves": "short"
+    }
   },
   {
     "id": "lucciola-marina-1982-home",
@@ -65,7 +92,16 @@
     "story": "Heavy cotton, lace-up collar. A neighbour's father wore it in the regional league.",
     "garmentImage": "/garments/lucciola-marina-1982-home.jpg",
     "title": "1982 retro-style football jersey, sky blue and black vertical stripes, lace-up collar, long sleeves",
-    "seller": { "nickname": "maglie_dario", "city": "Bari" }
+    "seller": {
+      "nickname": "maglie_dario",
+      "city": "Bari"
+    },
+    "art": {
+      "base": "#8ccbe8",
+      "accent": "#1a1a1a",
+      "pattern": "stripes",
+      "sleeves": "long"
+    }
   },
   {
     "id": "galazia-akti-1999-third",
@@ -82,7 +118,16 @@
     "story": "Third kit used for exactly four matches. Bold geometric print that only the late nineties could produce.",
     "garmentImage": "/garments/galazia-akti-1999-third.jpg",
     "title": "1999 retro-style football jersey, purple with abstract yellow geometric print, short sleeves",
-    "seller": { "nickname": "fanelakia_n", "city": "Thessaloniki" }
+    "seller": {
+      "nickname": "fanelakia_n",
+      "city": "Thessaloniki"
+    },
+    "art": {
+      "base": "#5b3a8c",
+      "accent": "#f2c230",
+      "pattern": "geo",
+      "sleeves": "short"
+    }
   },
   {
     "id": "badatbaram-2002-home",
@@ -99,7 +144,16 @@
     "story": "Bought in the summer everyone in the city played football. Tags still attached.",
     "garmentImage": "/garments/badatbaram-2002-home.jpg",
     "title": "2002 retro-style football jersey, red with white shoulder panels, short sleeves",
-    "seller": { "nickname": "yunikit", "city": "Busan" }
+    "seller": {
+      "nickname": "yunikit",
+      "city": "Busan"
+    },
+    "art": {
+      "base": "#c8323c",
+      "accent": "#f5f5f5",
+      "pattern": "panels",
+      "sleeves": "short"
+    }
   },
   {
     "id": "mare-alta-1986-home",
@@ -116,7 +170,16 @@
     "story": "Beach-league favourite with sun-faded yellow. Honest wear, a small repaired seam under the left arm.",
     "garmentImage": "/garments/mare-alta-1986-home.jpg",
     "title": "1986 retro-style football jersey, canary yellow with green ringer collar and cuffs, short sleeves",
-    "seller": { "nickname": "camisa_ze", "city": "Recife" }
+    "seller": {
+      "nickname": "camisa_ze",
+      "city": "Recife"
+    },
+    "art": {
+      "base": "#f4d03f",
+      "accent": "#1f7a3a",
+      "pattern": "ringer",
+      "sleeves": "short"
+    }
   },
   {
     "id": "nakhla-zarqa-1991-home",
@@ -133,6 +196,15 @@
     "story": "Stored in a cedar chest since the club's first league title. Crisp white with a blue chest band.",
     "garmentImage": "/garments/nakhla-zarqa-1991-home.jpg",
     "title": "1991 retro-style football jersey, white with royal blue horizontal chest band, short sleeves",
-    "seller": { "nickname": "maillot_amine", "city": "Rabat" }
+    "seller": {
+      "nickname": "maillot_amine",
+      "city": "Rabat"
+    },
+    "art": {
+      "base": "#f7f7f2",
+      "accent": "#2347a8",
+      "pattern": "band",
+      "sleeves": "short"
+    }
   }
 ]

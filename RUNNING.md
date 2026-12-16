@@ -3,19 +3,22 @@
 Read this first each session. Resume in 2 minutes: **Status → Next step → Open questions**.
 
 ## Status (2026-12-15)
-- **Phase:** P0 done (scaffold, env, `lib/clothsy.ts`, 3 routes). Git initialised, nothing committed or pushed yet (see Open questions).
-- **Mode:** `MOCK_MODE=true`. No API key yet. **0 credits spent.**
-- `npm run build` ✅ · `npm run lint` ✅ · mock smoke test of all routes ✅ (see "Verification").
+- **Phase:** P0 ✅ (committed). P2 ✅ and **P3 ✅** (try-on UI end to end in mock mode). Both are uncommitted.
+  P1 waits for the API key (requested 2026-12-15).
+- **Mode:** `MOCK_MODE=true`. **0 credits spent.**
+- `npm run build` ✅ · `npm run lint` ✅ · all 8 mock scenarios checked in headless Chromium at 390, 1366×768 and 1366×900 (see "Verification P3 (QA)").
+- P3 was built by an orchestrator plus 3 subagents: a pipeline agent (`lib/tryon/*`), a UI agent (`components/tryon/*`) and a QA agent.
+  The binding contract between them is `lib/tryon/types.ts`.
 
 ## Next step
-P1 (needs the API key and your OK on credits): first real try-on, 1–2 credits, to check that Clothsy
-accepts our garment image format **before** you generate the full seed set.
-1. Put 1 model image + 1 garment image in `/public/models/model-a.jpg` and `/public/garments/shiokaze-1994-home.jpg`.
-2. `.env.local`: key, `MOCK_MODE=false`, `MAX_LIVE_TRYONS=1`, `CREDIT_FLOOR=85`.
-3. Run one try-on with curl (see README "Local dev"), then log it in the ledger below.
-4. If you get `GARMENT_REJECTED` for a flat-lay, try a ghost-mannequin or on-model shot.
-
-While waiting for the key: P2 (catalog grid + listing page) can go ahead in mock mode.
+1. **When the key arrives → P1:** 1–2 confirmed live credits. Test a flat-lay vs a ghost-mannequin kit photo on demo model A, through the real UI.
+   - Needs `public/models/model-a.jpg` and `public/garments/shiokaze-1994-home.jpg`.
+   - `.env.local`: `MOCK_MODE=false`, `MAX_LIVE_TRYONS=1`, `CREDIT_FLOOR=85`.
+2. **Meanwhile → P4:** the sell flow (upload kit photos + metadata form with an original-script name field). Listings go in localStorage and images in IndexedDB, with try-on enabled.
+   - `/api/tryon` already accepts a `garment` file plus `garmentTitle`.
+3. Open from QA:
+   - A result survives closing the dialog but not a page reload. It is reachable again once the P5 locker page exists.
+   - The over-4.4 MB result fallback is untested, because mock mode can't produce one.
 
 ## Credit ledger (100 total)
 Budget: ≤15 dev tests · ~6 cached demo results · ~10 video takes · ≥50 judge reserve.
@@ -66,9 +69,45 @@ The server also logs every live event as `[clothsy-ledger] {...}` (Vercel logs) 
 - **Seed catalog:** 8 fictional clubs (ja, de, es, it, el, ko, pt-BR, ar). Arabic is RTL, so
   render names with `lang` + `dir="auto"`.
 
+- **P2 catalog:**
+  - Filters (era, size, price band, country, sort, text search) live in the URL, so filtered views
+    can be shared. `Catalog` (client, `useSearchParams`) sits inside `<Suspense>`, and its fallback
+    is the full server-rendered grid.
+  - Search ignores case and diacritics: it matches the original-script name, the romanization,
+    country, era, year and city. Every word must match.
+- **Kit art placeholder:** each listing has an `art` field (`base`, `accent`, `pattern`, `sleeves`)
+  used to draw an SVG jersey with an invented crest (`components/KitArt.tsx`). A real photo replaces
+  it automatically once `public/garments/<id>.jpg` exists: `lib/assets.ts` checks this at build time,
+  or on every request in dev.
+- **Listing pages:** `/kits/[id]`, prerendered with `generateStaticParams` (all 8). Unknown ids go to
+  `app/not-found.tsx`. `PageProps<"/kits/[id]">` with `await params` (Next 16).
+- **Visual identity, "sticker album":**
+  - Paper `#f3ead8`, ink `#1d2a33`, teal `#1f6f78`, stamp red `#c8453b`, mustard `#e0a526`.
+  - Oswald for display text, Geist for body text. CJK, Greek and Arabic fall back to system Noto fonts.
+  - `.sticker` (perforated card), `.chip` and `.stamp` are in `globals.css`.
+  - Light theme only.
+
+### P3 pipeline (agent)
+- **Files:** `lib/tryon/api.ts` (fetch helpers, error classification), `useTryOn.ts`, `useBudget.ts`,
+  `locker.ts`, `prepare-image.ts`. No new dependencies.
+- **Polling:** first poll 2.5 s after the job starts, every 2.5 s, then ×1.25 per poll after 20 s (cap 5 s).
+  Client timeout 90 s → `TIMEOUT`. A poll 429 waits Retry-After (or 5 s) and keeps going. Up to 3
+  consecutive network/5xx poll failures are tolerated, the 4th → `NETWORK`.
+- **Retry:** a transient error while polling (TIMEOUT/NETWORK/5xx) or `cancel()` after the job exists
+  resumes polling the same job (fresh 90 s clock). Otherwise retry re-POSTs with the **same clickId**
+  (same Clothsy idempotency key, never charged twice). After phase `failed` (refunded) retry uses a new clickId.
+- **`failed` phase** carries `error.code = "TRYON_FAILED"` with the server's message (retryable).
+  `elapsedMs` restarts on every run (start or retry), so it matches the timeout progress bar.
+- **Image prep:** decode with `createImageBitmap(..., {imageOrientation:"from-image"})` (fallback `<img>`),
+  reject shorter side < 400 px, redraw at ≤ 1600 px long side, JPEG 0.9 → 0.8 → 0.7 until ≤ 4 MB.
+  The canvas redraw strips EXIF/GPS. Prepared once per click; retries resend the same bytes.
+- **Locker:** metadata in localStorage `kitseuwab.locker.v1` (newest first by save time), blobs unchanged in
+  IndexedDB `kitseuwab`/`results` keyed by jobId. Never stores the shopper's photo (`personRef` is
+  `preset:<id>` or `upload`). Refuses empty blobs (remote-URL fallback results).
+
 ## Open questions (for you)
-1. **Git:** repo initialised on `main` with remote `origin` = https://github.com/ozcarrr/KitSeuwab.git (still empty). Per your global
-   rules I never commit. Suggested first commit: `feat: scaffold app, clothsy pipeline, mock mode and try-on routes`.
+1. **Git:** repo on `main`, remote `origin` = https://github.com/ozcarrr/KitSeuwab.git. Per your global
+   rules I never commit. Suggested P2 commit: `feat: catalog with url filters, listing pages and sticker-album design`.
 2. **Date:** the brief says today is Dec 16, but the machine clock says 2026-12-15. I used the clock.
 3. **Fictional names:** please do a quick web search on each club name before the video, so none
    matches a real club by accident.
@@ -99,3 +138,40 @@ The server also logs every live event as `[clothsy-ledger] {...}` (Vercel logs) 
 - Mock scenarios: person_rejected returns 422 with a photo hint. rate_limited returns 429 with `Retry-After: 5`. no_credits returns 402.
 - success: pending, then after 5 s an SVG with `x-ai-generated: true`. failed returns `{status:"failed"}`.
 - Live mode with `MAX_LIVE_TRYONS=0` returns 503 LIVE_DISABLED before any network call, and the refusal is in the ledger.
+
+## Verification P2 (2026-12-15, `next start` + headless Chromium)
+- Home at 1366 px and 390 px: hero, filters (a sidebar on desktop, a collapsible panel on mobile), 8 cards. All scripts render, and the Arabic name is laid out right-to-left.
+- `?era=2000s&size=XS` shows the "Empty slot in the album" state with Clear filters. `?q=mare` finds "Maré" (diacritics are ignored).
+- Search in original scripts: 潮風, ακτη (no accent) and النخلة each return 1 kit.
+- `/kits/nakhla-zarqa-1991-home`: name, romanization, price, size, era, condition meter, try-on teaser, story, seller card, related kits. `/kits/nope` returns 404 with the custom page.
+
+## Verification P3 (QA)
+Mock mode only, `next build` + `next start -p 3203`, headless Chromium over CDP at 390×844, 1366×768 and 1366×900.
+Scripts: `/tmp/claude-1000/s/489543312215/scratchpad/qa/`, screenshots: `/tmp/claude-1000/s/489543312215/scratchpad/qa-*.png`.
+
+**Scenarios (all pass):**
+- **success:** onboarding on first open. Create stays disabled until a model is chosen and consent is ticked. A rapid double click sends exactly 1 POST. 2 polls, then the result. Focus moves to the heading on progress and on success. The Download link is a `blob:` URL (`kitseuwab-<id>-tryon.svg`). The slider moves 10 steps with the arrow keys and updates `aria-valuetext`. No visible control in the success view is under 44 px.
+- **slow:** "Taking a little longer…" from 20 s, success at about 27 s.
+- **stuck:** the 20 s and 45 s copy appear. TIMEOUT arrives at 90 s. Poll gaps are 2.5 s ×8, then 3.1, 3.9, 4.9, then 5 s. No GET after the timeout. "Keep waiting" resumes polling the same job with no new POST. Cancel stops polling (0 GETs in the next 6 s).
+- **failed → Try again:** the second POST has a **new** clickId.
+- **rate_limited:** the "Try again in Ns" countdown keeps the button disabled, and it re-enables at 0. The retry POST reuses the **same** clickId.
+- **person_rejected:** the photo branch shows tips and "Choose another photo". Choosing another photo resets consent.
+- **garment_rejected, no_credits:** each shows its own branch. The raw code only appears as a small "Ref:" line.
+- **Upload:** a `.heic` file gets a friendly "isn't a JPEG or PNG" message. A JPEG with EXIF Orientation=6 and GPS data (stored 1200×900) is sent as a 900×1200 JPEG with no Exif or GPS block, and the before image is upright. Uploading resets consent. A 300×300 photo gets the "too small" photo branch.
+- **Locker:** Save stores the unchanged blob in IndexedDB (`image/svg+xml`, 1015 B) and the metadata with `personRef:"upload"`. Close returns focus to the trigger. Reopening shows "Saved to your locker ✓", and the image and Download still work.
+- **Cancel and Esc:** Cancel during progress goes back to setup, with 0 GETs in the next 8 s, and starting again works. Esc during progress closes the dialog, stops polling (0 GETs in 8 s) and returns focus. A backdrop click during progress doesn't close the dialog.
+- No console errors or failed requests in any run.
+
+**Fixes made:**
+1. **Success layout (desktop):** from `sm` the before/after sits left of a 13 rem action column. Its width is capped by the dialog height, so on 1366×768 the image, the AI badge and all actions are visible without scrolling. On mobile the badge stays on the image and only the actions scroll.
+2. **Mock control (mobile):** the DEV scenario select is now one compact inline control on the cost line, and the mock cost text is shorter. The setup footer went from about 220 px to 121 px at 390 px (live mode is about 108 px).
+3. **Focus:** progress and success move focus to their heading. Before, focus was lost when the Create or Cancel button unmounted.
+4. **Keep waiting:** the progress UI now continues from the time already waited, so it no longer jumps back to "usually 20 to 40 seconds". There is new copy from 90 s.
+5. **rate_limited copy:** the server text "try again in a minute" contradicted the 5 s countdown. The client now shows its own text.
+6. **garment_rejected:** this now has its own branch ("Try another kit", "Back to the kit"). Before, it offered a "Start over" that would fail again.
+7. **Budget error copy:** removed the extra "come back a bit later" line, which contradicted the server's "come back tomorrow".
+
+**Open (not changed):**
+- `lib/clothsy.ts` `toApiError` sends the generic "Please try again in a minute" text even when `retryAfter` is a few seconds. The client now covers this. A server-side fix would build the message from `retryAfter`.
+- The success → reopen flow keeps the result in memory only. Once the page is reloaded, the result is reachable only through the locker (P5).
+- Not tested in a browser: real touch drag on the slider inside a scrolling sheet, and the remote-URL (>4.4 MB) result fallback, which can't be produced in mock mode.

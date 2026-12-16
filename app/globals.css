@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * KitSeuwab visual identity: a vintage sticker album.
+ * Paper, ink, a teal and a stamp red. Original design, no club trade dress.
+ */
+@theme {
+  --color-paper: #f3ead8;
+  --color-paper-deep: #e8dcc2;
+  --color-card: #fffdf7;
+  --color-ink: #1d2a33;
+  --color-ink-soft: #4a5862;
+  --color-ink-faint: #7d8a92;
+  --color-teal: #1f6f78;
+  --color-teal-deep: #164f56;
+  --color-stamp: #c8453b;
+  --color-mustard: #e0a526;
+
+  --font-display: var(--font-oswald), "Arial Narrow", sans-serif;
+  /* Original-script club names: Latin body font first, then system fonts that cover CJK, Greek and Arabic. */
+  --font-sans: var(--font-geist-sans), "Noto Sans", "Noto Sans JP", "Hiragino Sans", "Noto Sans KR",
+    "Apple SD Gothic Neo", "Noto Sans Arabic", "Geeza Pro", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --shadow-sticker: 0 1px 0 rgb(29 42 51 / 0.08), 0 6px 16px -8px rgb(29 42 51 / 0.35);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  /* Faint album-page grain, pure CSS. */
+  background-image:
+    radial-gradient(rgb(29 42 51 / 0.035) 1px, transparent 1px),
+    radial-gradient(rgb(29 42 51 / 0.025) 1px, transparent 1px);
+  background-size: 22px 22px, 13px 13px;
+  background-position: 0 0, 7px 9px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  /* Perforated sticker edge: a dashed inner border on a card surface. */
+  .sticker {
+    background: var(--color-card);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sticker);
+    position: relative;
+  }
+  .sticker::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1.5px dashed rgb(29 42 51 / 0.14);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1.5px solid rgb(29 42 51 / 0.2);
+    background: var(--color-card);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    min-height: 2.25rem;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+  }
+  .chip:hover {
+    border-color: var(--color-ink);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .stamp {
+    display: inline-block;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: var(--color-stamp);
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    padding: 0.05rem 0.45rem;
+    transform: rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

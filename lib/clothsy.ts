@@ -94,7 +94,7 @@ export interface ApiErrorBody {
 const PERSON_PHOTO_HINT =
   "We couldn't use that photo. Use a clear, well-lit photo of exactly one adult, face visible, ideally full-length and facing the camera.";
 const GARMENT_HINT =
-  "This kit photo couldn't be used for a try-on. Try a photo of the shirt on a plain background.";
+  "This kit can't be tried on right now. The seller's photo didn't work for a try-on. Please try another kit.";
 
 /** Map any error to an HTTP status and a shopper-safe JSON body. Never leaks keys or stacks. */
 export function toApiError(err: unknown): { status: number; body: ApiErrorBody; headers?: HeadersInit } {
@@ -109,12 +109,16 @@ export function toApiError(err: unknown): { status: number; body: ApiErrorBody; 
     const retryAfter = err.retryAfter ?? 10;
     return {
       status: 429,
-      body: body("RATE_LIMITED", friendlyMessage(err), retryAfter),
+      body: body(
+        "RATE_LIMITED",
+        retryAfter < 60 ? "Lots of try-ons right now. Please try again in a few seconds." : friendlyMessage(err),
+        retryAfter,
+      ),
       headers: { "Retry-After": String(retryAfter) },
     };
   }
   if (err instanceof InsufficientCreditsError) {
-    return { status: 402, body: body("INSUFFICIENT_CREDITS", "Live try-ons are used up for today. Demo results are still available.") };
+    return { status: 402, body: body("INSUFFICIENT_CREDITS", "Try-ons are used up for today. Please come back tomorrow.") };
   }
   if (err instanceof ValidationError) {
     const message =
@@ -224,12 +228,12 @@ async function assertLiveBudget(): Promise<number> {
   const cfg = getConfig();
   if (cfg.maxLiveTryons - liveStartsThisInstance <= 0) {
     await ledger({ event: "refused", note: "MAX_LIVE_TRYONS reached" });
-    throw new GuardError("LIVE_DISABLED", "Live try-ons are paused right now. Demo results are still available.", 503);
+    throw new GuardError("LIVE_DISABLED", "Try-ons are paused right now. Please come back a little later.", 503);
   }
   const credits = await remainingCredits(true);
   if (credits - COST_PER_TRYON < cfg.creditFloor) {
     await ledger({ event: "refused", creditsBefore: credits, note: `credit floor ${cfg.creditFloor}` });
-    throw new GuardError("BUDGET_RESERVED", "Live try-ons are used up for today. Demo results are still available.", 402);
+    throw new GuardError("BUDGET_RESERVED", "Try-ons are used up for today. Please come back tomorrow.", 402);
   }
   return credits;
 }
