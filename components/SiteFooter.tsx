@@ -7,9 +7,21 @@ export function SiteFooter() {
           crests and kits are original designs made for this demo. They are not real teams or brands.
         </p>
         <p>
-          Try-on images are AI-generated previews. Fit, colour and drape may differ from the real kit.
+          Try-on images are AI-generated previews. Fit, colour and drape may differ from the real kit. Demo models
+          are fictional, AI-generated adults.
         </p>
-        <p className="font-mono text-xs text-ink-faint">Made for HackTheFashion Global&apos;26 · MIT licensed</p>
+        <p>
+          This is a hackathon demo: there are no real payments or accounts, and nothing is shipped.
+        </p>
+        <p>
+          {/* A full load on purpose: a client-side Link to "/?demo=1" from "/" keeps the pathname, so the
+              banner's per-route sync never sees the new param and demo mode wouldn't turn on. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
+          <a href="/?demo=1" className="inline-flex min-h-11 items-center font-medium text-teal underline underline-offset-4 hover:text-teal-deep">
+            Turn on demo mode (instant pre-generated try-ons)
+          </a>
+        </p>
+        <p className="font-mono text-xs text-ink-soft">Made for HackTheFashion Global&apos;26 · MIT licensed</p>
       </div>
     </footer>
   );

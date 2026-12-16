@@ -18,13 +18,32 @@ export interface SetupViewProps {
   onScenario: (s: MockScenario) => void;
   budget: UseBudget;
   onCreate: (mockScenario?: MockScenario) => void;
+  /** Demo mode is on for this kit (seed kits only). */
+  demoOn?: boolean;
+  /** Demo model ids with a pre-generated result for this kit (empty unless demo mode is on). */
+  instantIds?: string[];
 }
 
 /** Choose a person, give consent, see the cost, press Create. */
-export function SetupView({ models, person, initialTab, onPerson, consent, onConsent, scenario, onScenario, budget, onCreate }: SetupViewProps) {
+export function SetupView({
+  models,
+  person,
+  initialTab,
+  onPerson,
+  consent,
+  onConsent,
+  scenario,
+  onScenario,
+  budget,
+  onCreate,
+  demoOn = false,
+  instantIds = [],
+}: SetupViewProps) {
   const consentId = useId();
-  const isMock = budget.status?.mode === "mock";
-  const blocked = budgetBlocks(budget);
+  // A pre-generated result needs no credits, so it works even when live try-ons are paused.
+  const instant = person?.kind === "preset" && instantIds.includes(person.modelId);
+  const isMock = budget.status?.mode === "mock" && !instant;
+  const blocked = budgetBlocks(budget) && !instant;
   const ready = !!person && consent && !blocked;
 
   let hint = "";
@@ -33,7 +52,14 @@ export function SetupView({ models, person, initialTab, onPerson, consent, onCon
 
   return (
     <div className="flex flex-col gap-6">
-      <PersonPicker models={models} person={person} initialTab={initialTab} onChange={onPerson} />
+      {demoOn && (
+        <p className="rounded-xl border-[1.5px] border-mustard/70 bg-mustard/10 px-3 py-2 text-sm text-ink">
+          {instantIds.length > 0
+            ? "Demo mode: models marked “Instant” have a ready, pre-generated try-on for this kit. Your own photo still runs a normal try-on."
+            : "Demo mode: there’s no pre-generated try-on for this kit yet, so this one runs as a normal try-on."}
+        </p>
+      )}
+      <PersonPicker models={models} person={person} initialTab={initialTab} onChange={onPerson} instantIds={instantIds} />
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 font-display text-lg font-bold uppercase">2 · Your OK</legend>
@@ -60,7 +86,7 @@ export function SetupView({ models, person, initialTab, onPerson, consent, onCon
       <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-col gap-3 border-t border-ink/10 bg-paper/95 px-5 pb-5 pt-4 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:justify-start">
-            <CostPreview budget={budget} />
+            <CostPreview budget={budget} instant={instant} />
             {isMock && <MockScenarioSelect value={scenario} onChange={onScenario} />}
           </div>
           <button

@@ -13,11 +13,14 @@ export function PersonPicker({
   person,
   initialTab,
   onChange,
+  instantIds = [],
 }: {
   models: DemoModelView[];
   person: ChosenPerson | null;
   initialTab: "preset" | "file";
   onChange: (p: ChosenPerson | null) => void;
+  /** Demo mode: models with a pre-generated result for this kit. */
+  instantIds?: string[];
 }) {
   const [tab, setTab] = useState<"preset" | "file">(person?.kind ?? initialTab);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -46,12 +49,13 @@ export function PersonPicker({
         <ul className="grid grid-cols-3 gap-3">
           {models.map((m, i) => {
             const selected = person?.kind === "preset" && person.modelId === m.id;
+            const instant = instantIds.includes(m.id);
             return (
               <li key={m.id}>
                 <button
                   type="button"
                   aria-pressed={selected}
-                  aria-label={`${m.label}${selected ? " (selected)" : ""}`}
+                  aria-label={`${m.label}${instant ? ", instant pre-generated try-on" : ""}${selected ? " (selected)" : ""}`}
                   onClick={() => onChange({ kind: "preset", modelId: m.id })}
                   className={`group relative block w-full overflow-hidden rounded-xl border-2 bg-paper-deep text-left transition-colors ${
                     selected ? "border-teal ring-2 ring-teal/30" : "border-transparent hover:border-ink/40"
@@ -65,8 +69,11 @@ export function PersonPicker({
                       <ModelArt variant={i} className="h-full w-full" />
                     )}
                   </span>
-                  <span className="absolute inset-x-0 bottom-0 bg-ink/85 px-1.5 py-1 text-center text-[11px] font-medium leading-tight text-paper">
-                    Fictional · AI-generated
+                  <span className="absolute inset-x-0 bottom-0 text-center text-[11px] font-medium leading-tight">
+                    {instant && (
+                      <span className="block bg-mustard px-1.5 py-0.5 font-bold uppercase tracking-wide text-ink">Instant</span>
+                    )}
+                    <span className="block bg-ink/85 px-1.5 py-1 text-paper">Fictional · AI-generated</span>
                   </span>
                   {selected && (
                     <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-teal text-paper" aria-hidden="true">

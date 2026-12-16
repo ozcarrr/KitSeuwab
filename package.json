@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:demo": "node scripts/check-demo.mjs"
   },
   "dependencies": {
     "clothsy-ai": "0.1.1",

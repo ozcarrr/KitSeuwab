@@ -127,7 +127,7 @@ function Row({
           <p className="w-full text-sm font-medium sm:w-auto">Remove it and its photos for good?</p>
           <button
             type="button"
-            className={`${btn} border-stamp bg-stamp text-paper hover:border-stamp hover:bg-[#a9372f]`}
+            className={`${btn} border-stamp bg-stamp text-paper hover:border-stamp hover:bg-[#962f27]`}
             onClick={remove}
             disabled={busy}
           >

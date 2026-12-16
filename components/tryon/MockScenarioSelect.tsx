@@ -11,7 +11,7 @@ export function MockScenarioSelect({ value, onChange }: { value: MockScenario; o
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as MockScenario)}
-        className="h-8 max-w-36 rounded border border-dashed border-ink/40 bg-card px-1 font-mono text-[11px]"
+        className="h-11 max-w-36 rounded border border-dashed border-ink/40 bg-card px-1 font-mono text-[11px]"
       >
         {MOCK_SCENARIOS.map((s) => (
           <option key={s} value={s}>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { hasAiXmpMarker } from "@/lib/demo/demo";
+import type { DemoResult } from "@/lib/demo/types";
 import { getDemoModel } from "@/lib/demo-models";
 import { asTryOnError, isAbort, pollTryOn, postTryOn, tryOnError, type PollOutcome, type StartResponse } from "./api";
 import { preparePersonPhoto } from "./prepare-image";
@@ -15,6 +17,8 @@ const MAX_INTERVAL_MS = 5_000;
 const RATE_LIMIT_WAIT_MS = 5_000;
 const MAX_POLL_FAILURES = 3;
 const TICK_MS = 250;
+/** Demo results load in milliseconds; keep the short "loading" state readable instead of flashing. */
+const DEMO_MIN_MS = 450;
 
 const INITIAL: TryOnState = { phase: "idle", elapsedMs: 0, timeoutMs: TIMEOUT_MS };
 
@@ -87,6 +91,32 @@ async function pollUntilDone(jobId: string, signal: AbortSignal): Promise<Exclud
 }
 
 /**
+ * Demo mode: fetch the pre-generated result shipped in /public/demo. The bytes are kept
+ * exactly as served (never re-encoded), so Clothsy's XMP AI label stays inside.
+ */
+async function loadDemoResult(demo: DemoResult, signal: AbortSignal): Promise<{ blob: Blob; aiLabel: string }> {
+  const started = Date.now();
+  let res: Response;
+  try {
+    res = await fetch(demo.image, { signal });
+  } catch (err) {
+    if (isAbort(err, signal)) throw err;
+    throw tryOnError("NETWORK");
+  }
+  if (!res.ok) {
+    throw tryOnError("DEMO_UNAVAILABLE", "The pre-generated try-on couldn't be loaded. Try again, or turn off demo mode for a normal try-on.", {
+      status: 500,
+    });
+  }
+  const raw = await res.blob();
+  const blob = raw.type === demo.contentType ? raw : new Blob([raw], { type: demo.contentType });
+  const aiLabel = (await hasAiXmpMarker(blob)) ? "xmp-verified" : "not-detected";
+  const wait = DEMO_MIN_MS - (Date.now() - started);
+  if (wait > 0) await sleep(wait, signal);
+  return { blob, aiLabel };
+}
+
+/**
  * The engine lives outside React state so async work never reads stale
  * closures; React only receives snapshots through setState.
  */
@@ -152,6 +182,30 @@ function createEngine(setState: Dispatch<SetStateAction<TryOnState>>) {
 
     let stage: "prepare" | "post" | "poll" = from;
     try {
+      const demo = s.req.demo;
+      if (demo) {
+        // Pre-generated result: no photo upload, no API call, no credits.
+        patch({ phase: "preparing", jobId: undefined });
+        const { blob, aiLabel } = await loadDemoResult(demo, c.signal);
+        if (c.signal.aborted) return;
+        const jobId = `demo-${demo.tryOnId}`;
+        finish({
+          phase: "success",
+          jobId,
+          result: {
+            jobId,
+            listingId: s.req.listingId,
+            mode: "demo",
+            deduped: false,
+            blob,
+            objectUrl: track(URL.createObjectURL(blob)),
+            aiLabel,
+            beforeUrl: s.beforeUrl,
+            createdAt: new Date().toISOString(),
+          },
+        });
+        return;
+      }
       if (from === "post") {
         if (s.req.person.kind === "file" && !s.prepared) {
           stage = "prepare";
@@ -214,7 +268,7 @@ function createEngine(setState: Dispatch<SetStateAction<TryOnState>>) {
         beforeUrl: req.person.kind === "preset" ? (getDemoModel(req.person.modelId)?.image ?? "") : "",
         resumable: false,
       };
-      setState({ ...INITIAL, phase: req.person.kind === "file" ? "preparing" : "starting" });
+      setState({ ...INITIAL, phase: req.person.kind === "file" || req.demo ? "preparing" : "starting" });
       void run(session, "post");
     },
 

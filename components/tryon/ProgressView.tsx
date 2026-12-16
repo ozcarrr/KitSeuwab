@@ -30,6 +30,47 @@ export function ProgressView({
   elapsedMs,
   kit,
   onCancel,
+  demo = false,
+}: {
+  phase: TryOnPhase;
+  elapsedMs: number;
+  kit: TryOnKit;
+  onCancel: () => void;
+  /** Demo mode: a pre-generated file is loading. No AI work happens, so no steps or progress estimate. */
+  demo?: boolean;
+}) {
+  if (demo) return <DemoLoading kit={kit} onCancel={onCancel} />;
+  return <LiveProgress phase={phase} elapsedMs={elapsedMs} kit={kit} onCancel={onCancel} />;
+}
+
+function DemoLoading({ kit, onCancel }: { kit: TryOnKit; onCancel: () => void }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+  return (
+    <div className="flex flex-col items-center gap-6 py-2 text-center">
+      <div className="grid h-40 w-40 place-items-center rounded-full bg-paper-deep">
+        <KitThumb kit={kit} uid={`progress-${kit.id}`} className="h-28 w-28" />
+      </div>
+      <div>
+        <h2 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold uppercase outline-none">
+          Loading the pre-generated try-on
+        </h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          Demo mode: this result was made earlier with Clothsy AI, so it opens instantly. No credits are used.
+        </p>
+      </div>
+      <button type="button" onClick={onCancel} className={`${btnSecondary} w-full sm:w-auto`}>
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+function LiveProgress({
+  phase,
+  elapsedMs,
+  kit,
+  onCancel,
 }: {
   phase: TryOnPhase;
   elapsedMs: number;

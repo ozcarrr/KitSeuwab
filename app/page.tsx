@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Catalog } from "@/components/catalog/Catalog";
 import { CatalogGrid } from "@/components/catalog/CatalogGrid";
 import { HeroStats } from "@/components/HeroStats";
+import { HowItWorks } from "@/components/HowItWorks";
 import { ListingCard } from "@/components/ListingCard";
 import { catalogItems } from "@/lib/catalog";
 import { countries, listings } from "@/lib/listings";
@@ -24,6 +25,8 @@ export default function Home() {
         </p>
         <HeroStats seedCount={items.length} seedCountries={countries(listings)} />
       </section>
+
+      <HowItWorks />
 
       {/* The fallback is the full, unfiltered grid, so the first paint already has every kit. */}
       <Suspense

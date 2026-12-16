@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContactSeller } from "@/components/kit/ContactSeller";
 import { KitFacts, KitHeading, KitPrice, KitStory, SellerCard } from "@/components/kit/KitDetails";
 import { KitImage } from "@/components/KitImage";
 import { ListingCard } from "@/components/ListingCard";
@@ -68,7 +69,10 @@ export default async function KitPage(props: PageProps<"/kits/[id]">) {
         <div className="flex flex-col gap-6">
           <KitHeading listing={listing} />
 
-          <KitPrice price={listing.price} />
+          <div className="flex flex-col gap-3">
+            <KitPrice price={listing.price} />
+            <ContactSeller nickname={listing.seller.nickname} />
+          </div>
 
           <KitFacts listing={listing} />
 

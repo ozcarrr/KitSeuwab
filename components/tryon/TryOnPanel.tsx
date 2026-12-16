@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { demoModelIdsFor, findDemoResult, useDemoMode } from "@/lib/demo/demo";
 import type { MockScenario, TryOnPhase } from "@/lib/tryon/types";
 import { useTryOn } from "@/lib/tryon/useTryOn";
 import { ErrorView } from "./ErrorView";
@@ -49,6 +50,10 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
   // Time already waited before "Keep waiting" (the hook restarts elapsedMs on every run).
   const [waitedMs, setWaitedMs] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Demo mode (?demo=1): seed kits only; a kit made in this browser has no pre-generated results.
+  const demoOn = useDemoMode().on === true;
+  const instantIds = demoOn && !kit.garment ? demoModelIdsFor(kit.id) : [];
+  const [demoRun, setDemoRun] = useState(false);
 
   // Free the local preview of an uploaded photo when it's replaced or the page goes away.
   useEffect(() => {
@@ -79,12 +84,16 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
     if (!person || !consent) return;
     setPersonRef(person.kind === "preset" ? `preset:${person.modelId}` : "upload");
     setWaitedMs(0);
+    const demo =
+      person.kind === "preset" && instantIds.includes(person.modelId) ? findDemoResult(kit.id, person.modelId) : undefined;
+    setDemoRun(!!demo);
     tryOn.start({
       listingId: kit.id,
       ...(kit.garment ? { garment: kit.garment } : {}),
+      ...(demo ? { demo } : {}),
       person: person.kind === "preset" ? { kind: "preset", modelId: person.modelId } : { kind: "file", file: person.file },
       consent: true,
-      mockScenario,
+      mockScenario: demo ? undefined : mockScenario,
     });
   }
 
@@ -116,11 +125,18 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
 
   let view;
   if (running) {
-    view = <ProgressView phase={phase} elapsedMs={waitedMs + elapsedMs} kit={kit} onCancel={stopAndReset} />;
+    view = demoRun ? (
+      <ProgressView demo phase={phase} elapsedMs={elapsedMs} kit={kit} onCancel={stopAndReset} />
+    ) : (
+      <ProgressView phase={phase} elapsedMs={waitedMs + elapsedMs} kit={kit} onCancel={stopAndReset} />
+    );
   } else if (phase === "success" && result) {
+    // A demo model whose photo isn't in /public yet: skip the doomed request, show the drawn stand-in.
+    const presetId = personRef.startsWith("preset:") ? personRef.slice("preset:".length) : null;
+    const noBefore = presetId !== null && models.find((m) => m.id === presetId)?.hasImage === false;
     view = (
       <SuccessView
-        result={result}
+        result={noBefore ? { ...result, beforeUrl: "" } : result}
         kit={kit}
         personRef={personRef}
         onAnother={chooseAnotherPhoto}
@@ -153,6 +169,8 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
         scenario={scenario}
         onScenario={setScenario}
         onCreate={create}
+        demoOn={demoOn && !kit.garment}
+        instantIds={instantIds}
       />
     );
   }
@@ -178,14 +196,18 @@ export function TryOnPanel({ kit, models }: { kit: TryOnKit; models: DemoModelVi
         <button ref={triggerRef} type="button" onClick={openDialog} aria-haspopup="dialog" className={`${btnPrimary} w-full`}>
           {phase === "success" ? "See your try-on" : "Try it on"}
         </button>
-        <p className="mt-2 text-center text-xs text-paper/60">AI-generated preview · free for shoppers</p>
+        <p className="mt-2 text-center text-xs text-paper/70">
+          {instantIds.length > 0
+            ? "Demo mode · instant pre-generated preview on a fictional model"
+            : "AI-generated preview · free for shoppers"}
+        </p>
       </div>
 
       <TryOnDialog
         open={open}
         kit={kit}
         busy={running}
-        announcement={ANNOUNCE[phase]}
+        announcement={demoRun && phase === "preparing" ? "Loading the pre-generated try-on." : ANNOUNCE[phase]}
         onCancelRequest={() => {
           if (running) tryOn.cancel();
         }}

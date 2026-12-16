@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { getListing } from "@/lib/listings";
 import { isInLocker, saveToLocker } from "@/lib/tryon/locker";
 import type { TryOnResult } from "@/lib/tryon/types";
 import { BeforeAfter } from "./BeforeAfter";
@@ -59,6 +61,9 @@ export function SuccessView({
         clubNameOriginal: kit.clubNameOriginal,
         languageTag: kit.languageTag,
         personRef,
+        clubNameLatin: kit.clubNameLatin,
+        year: kit.year,
+        kitTitle: kit.garment?.title ?? getListing(kit.id)?.title,
       });
       setSave("saved");
     } catch (e) {
@@ -72,7 +77,9 @@ export function SuccessView({
   const note =
     result.mode === "mock"
       ? "Mock result · no credits used"
-      : result.deduped
+      : result.mode === "demo"
+        ? "Pre-generated with Clothsy AI · no credits used"
+        : result.deduped
         ? "Reused your earlier try-on · no credit used"
         : null;
 
@@ -98,7 +105,7 @@ export function SuccessView({
 
       <div className="flex flex-col gap-4 sm:col-start-2 sm:row-start-2">
       {note && (
-        <p className="self-start rounded-full bg-ink/5 px-3 py-1 font-mono text-xs text-ink-soft">{note}</p>
+        <p className="self-start rounded-xl bg-ink/5 px-3 py-1 font-mono text-xs text-ink-soft">{note}</p>
       )}
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
@@ -127,6 +134,12 @@ export function SuccessView({
           Close
         </button>
       </div>
+
+      {save === "saved" && (
+        <Link href="/locker" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-teal underline underline-offset-4 hover:text-teal-deep">
+          Open your locker →
+        </Link>
+      )}
 
       {save === "error" && (
         <p role="alert" className="text-sm text-stamp">

@@ -26,7 +26,7 @@ export function BeforeAfter({
       {/* eslint-disable-next-line @next/next/no-img-element -- object URL */}
       <img src={afterUrl} alt={afterAlt} className="absolute inset-0 h-full w-full object-contain" draggable={false} />
       <div className="absolute inset-0 bg-paper-deep" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-        {beforeBroken ? (
+        {beforeBroken || !beforeUrl ? (
           // Demo model photo not added yet: show the neutral stand-in instead of a broken image.
           <ModelArt className="h-full w-full" />
         ) : (

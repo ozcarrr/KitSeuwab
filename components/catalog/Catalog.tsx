@@ -115,7 +115,7 @@ export function Catalog({ items: seedItems }: { items: CatalogItem[] }) {
         <select
           value={live.country}
           onChange={(e) => update({ country: e.target.value })}
-          className="h-10 rounded-lg border-[1.5px] border-ink/20 bg-card px-3 text-sm"
+          className="h-11 rounded-lg border-[1.5px] border-ink/20 bg-card px-3 text-sm"
         >
           <option value="">All countries</option>
           {countryOptions.map((c) => (
@@ -133,7 +133,7 @@ export function Catalog({ items: seedItems }: { items: CatalogItem[] }) {
       {/* Filters: sidebar on desktop, collapsible on mobile */}
       <aside aria-label="Filters" className="lg:sticky lg:top-20 lg:self-start">
         <details className="sticker group p-4 lg:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between font-display uppercase tracking-wider">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-display uppercase tracking-wider">
             <span>
               Filters
               {activeCount > 0 && (
@@ -187,7 +187,7 @@ export function Catalog({ items: seedItems }: { items: CatalogItem[] }) {
               : `${results.length} of ${items.length} kits`}
           </h2>
           {activeCount > 0 && (
-            <button type="button" onClick={reset} className="text-sm font-medium text-teal underline underline-offset-4">
+            <button type="button" onClick={reset} className="inline-flex min-h-11 items-center text-sm font-medium text-teal underline underline-offset-4 hover:text-teal-deep">
               Clear filters
             </button>
           )}
@@ -218,14 +218,14 @@ function EmptyResults({ onReset }: { onReset: () => void }) {
       >
         ?
       </div>
-      <p className="font-display text-xl uppercase tracking-wide">Empty slot in the album</p>
+      <p className="font-display text-2xl font-bold uppercase tracking-wide">Empty slot in the album</p>
       <p className="max-w-sm text-sm text-ink-soft">
         No kits match these filters yet. Try another size or era, or clear the filters to see every kit.
       </p>
       <button
         type="button"
         onClick={onReset}
-        className="mt-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:bg-ink-soft"
+        className="mt-2 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-paper hover:bg-teal-deep"
       >
         Clear filters
       </button>

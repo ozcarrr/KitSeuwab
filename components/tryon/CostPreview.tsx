@@ -13,8 +13,16 @@ function friendlyReason(reason?: string): string {
 }
 
 /** One-line cost note shown next to the Create button. */
-export function CostPreview({ budget }: { budget: UseBudget }) {
+export function CostPreview({ budget, instant = false }: { budget: UseBudget; instant?: boolean }) {
   const s = budget.status;
+  if (instant) {
+    return (
+      <span className="inline-flex items-center gap-2 text-sm text-ink-soft">
+        <span className="rounded bg-mustard/25 px-1.5 py-0.5 font-mono text-[11px] uppercase text-ink">Demo</span>
+        Pre-generated · no credits used
+      </span>
+    );
+  }
   if (budget.loading && !s) {
     return (
       <span className="inline-flex items-center gap-2" aria-label="Checking try-on availability">

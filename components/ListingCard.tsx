@@ -18,7 +18,7 @@ export function listingHref(item: Pick<CatalogItem, "id" | "local">): string {
 
 export function ListingCard({ item, priority }: { item: CatalogItem; priority?: boolean }) {
   return (
-    <article className="sticker group flex h-full flex-col overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 hover:rotate-[-0.4deg]">
+    <article className="sticker group flex h-full flex-col overflow-hidden motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 motion-safe:hover:rotate-[-0.4deg]">
       <div className="relative aspect-square bg-paper-deep/60">
         {item.local ? (
           <UserKitImage

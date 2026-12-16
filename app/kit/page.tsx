@@ -7,6 +7,7 @@ import { demoModels } from "@/lib/demo-models";
 
 export const metadata: Metadata = {
   title: "Your kit",
+  description: "A kit listed from this browser, with a free AI try-on.",
   // Listings made in a browser only exist there: nothing here for search engines.
   robots: { index: false },
 };

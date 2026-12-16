@@ -4,6 +4,8 @@
  * against these types; change them only through the orchestrator.
  */
 
+import type { DemoResult } from "@/lib/demo/types";
+
 /** Mirrors MOCK_SCENARIOS in lib/clothsy.ts (server-only; don't import it client-side). */
 export const MOCK_SCENARIOS = [
   "success",
@@ -46,6 +48,11 @@ export interface TryOnRequest {
   consent: true;
   /** Honored by the server only in mock mode. */
   mockScenario?: MockScenario;
+  /**
+   * P6 demo mode: a pre-generated result for this seed kit + demo model. When set, start()
+   * loads this static file instead of calling /api/tryon (no credits, no API call).
+   */
+  demo?: DemoResult;
 }
 
 export type TryOnPhase =
@@ -75,14 +82,15 @@ export interface TryOnError {
 export interface TryOnResult {
   jobId: string;
   listingId: string;
-  mode: "mock" | "live";
+  /** "demo": a pre-generated result shipped with the app (lib/demo, P6). */
+  mode: "mock" | "live" | "demo";
   /** True when the server reused an earlier identical try-on (no credit spent). */
   deduped: boolean;
   /** Result bytes exactly as received (never re-encoded: the XMP AI label lives inside). */
   blob: Blob;
   /** Object URL for blob; owned by the hook, revoked on reset/unmount. */
   objectUrl: string;
-  /** From X-AI-Label: "xmp-verified" | "not-detected" | "mock" | "remote". */
+  /** From X-AI-Label: "xmp-verified" | "not-detected" | "mock" | "remote" (demo: checked in the browser). */
   aiLabel: string;
   /** Object URL of the (prepared) person photo or the preset image path, for the before/after slider. */
   beforeUrl: string;
@@ -127,11 +135,16 @@ export interface LockerEntry {
   listingId: string;
   clubNameOriginal: string;
   languageTag: string;
-  mode: "mock" | "live";
+  mode: "mock" | "live" | "demo";
   aiLabel: string;
   /** "preset:<modelId>" or "upload" (we never store the user's photo). */
   personRef: string;
   createdAt: string;
+  /** P5, optional (older entries lack them): display fields copied from the listing at save time. */
+  clubNameLatin?: string;
+  year?: number;
+  /** The listing's try-on title, used for alt text. */
+  kitTitle?: string;
 }
 
 /**

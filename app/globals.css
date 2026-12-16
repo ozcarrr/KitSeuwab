@@ -10,10 +10,10 @@
   --color-card: #fffdf7;
   --color-ink: #1d2a33;
   --color-ink-soft: #4a5862;
-  --color-ink-faint: #7d8a92;
+  --color-ink-faint: #58656e; /* 5.0:1 on paper (WCAG AA body text) */
   --color-teal: #1f6f78;
   --color-teal-deep: #164f56;
-  --color-stamp: #c8453b;
+  --color-stamp: #b23a30; /* 5.0:1 on paper */
   --color-mustard: #e0a526;
 
   --font-display: var(--font-oswald), "Arial Narrow", sans-serif;
@@ -41,10 +41,20 @@ body {
   background-position: 0 0, 7px 9px;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-teal);
-  outline-offset: 2px;
-  border-radius: 4px;
+/*
+ * Keyboard focus ring. In the base layer, so utilities (outline-none, focus-visible:*) can
+ * override it. Elements focused by script with tabIndex=-1 (headings, dialog bodies, the
+ * "your kit is live" banner) get no ring: they are landmarks for screen readers, not controls.
+ */
+@layer base {
+  :focus-visible:not([tabindex="-1"]) {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 @layer components {
@@ -74,7 +84,7 @@ body {
     padding: 0.3rem 0.8rem;
     font-size: 0.875rem;
     font-weight: 500;
-    min-height: 2.25rem;
+    min-height: 2.75rem; /* 44 px tap target */
     transition: background-color 120ms, border-color 120ms, color 120ms;
   }
   .chip:hover {
@@ -101,10 +111,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* Without this, infinite animations (skeleton pulse, spinner) would flicker at 0.01 ms. */
+    animation-iteration-count: 1 !important;
   }
 }
