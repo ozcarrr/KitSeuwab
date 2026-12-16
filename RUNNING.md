@@ -3,8 +3,9 @@
 Read this first each session. Resume in 2 minutes: **Status → Next step → Open questions**.
 
 ## Status (2026-12-16)
-- **Phase:** P0, P2, P3, P4 ✅ (committed). **P5 ✅ and P6 ✅ (code side)**, both uncommitted. P1 waits for the API key (requested 2026-12-15).
-  P6 still needs: the user's Vercel deploy, and real demo results (after P1).
+- **Phase:** P0, P2–P6 ✅ (committed). Deployed at https://kitseuwab.vercel.app (mock mode, iPhone Safari checked by the user).
+  **P7 docs drafted** (uncommitted): README.md, docs/DEVPOST.md, docs/VIDEO.md, docs/screenshots/. 12 `TODO (after P1)` markers are left.
+  **Images:** models A and B (fictional, AI-generated) and Shiokaze as flat-lay plus ghost (`shiokaze-1994-home-ghost.jpg`, P1 test only). All are uncommitted. P1 waits for the API key (requested 2026-12-15).
 - **Mode:** `MOCK_MODE=true`. **0 credits spent.**
 - `npm run build` ✅ · `npm run lint` ✅ · `npm run check:demo` ✅ (manifest `[]`) · no key in client bundles · P6 checked in Chromium at 390/768/1366 and in Firefox at 390 (see "Verification P6 (QA)").
 - P5 and P6 were each built by an orchestrator plus 2 subagents (one builder, one QA).
@@ -13,7 +14,7 @@ Read this first each session. Resume in 2 minutes: **Status → Next step → Op
   Agent prompts now require stopping only the exact PIDs the agent started (nohup PID + the listener from `ss -ltnp`).
 
 ## Next step
-1. **User: deploy to Vercel**, following the README "Deploy to Vercel (checklist)":
+1. **User: deploy to Vercel**, following **docs/DEPLOY.md** (Stage A now, in mock mode; Stage B after P1):
    - Set `PUBLIC_BASE_URL` to the production domain **before the first production build** (OG, robots and sitemap URLs are fixed at build time).
    - Keep `MOCK_MODE=true` until the key arrives.
    - Then check `/api/credits`, run a mock try-on, and open `?demo=1`. Open it on an iPhone too (Safari is untested).
@@ -183,6 +184,20 @@ The server also logs every live event as `[clothsy-ledger] {...}` (Vercel logs) 
   - A minimal CSP: frame-ancestors, base-uri, object-src and form-action.
   - No script CSP: prerendered pages can't carry nonces, so it would need `'unsafe-inline'`.
 - **README:** new "Demo mode" and "Deploy to Vercel (checklist)" sections. Vercel Hobby functions can run longer than 10 s; our routes cap themselves at `maxDuration = 10`.
+
+### Deploy (2026-12-16)
+- `docs/DEPLOY.md` is the step-by-step guide: Stage A deploys in mock mode, Stage B goes live. The README links to it.
+- In `lib/clothsy.ts`, `publicBaseUrl` falls back to `https://$VERCEL_PROJECT_PRODUCTION_URL` on Vercel. Vercel doesn't bundle `/public` into functions, so the "read from /public and upload" path only works locally.
+- **Vercel Hobby keeps runtime logs for 1 hour.** Copy the `[clothsy-ledger]` lines into the ledger right after each live session.
+
+### P7 docs (2026-12-16)
+- Built by an orchestrator plus a builder and a QA agent. The plan is in `/tmp/claude-1000/s/489543312215/scratchpad/p7/PLAN.md`.
+- The README is ordered by the judging criteria: the live link, a judge path (checked on production in mock mode), and a 17-row "Clothsy API usage depth" table pointing each feature to a file and function (QA read every function).
+  Then the architecture (Mermaid, rendered by QA), privacy and AI labelling, the credit budget, local setup and the limitations.
+- QA corrected the judge steps to match the real UI text and softened claims nobody had verified (the try-on duration, HEIC handling).
+- Every claim still to prove is marked `TODO (after P1)`: README 7, DEVPOST 3, VIDEO 2.
+- **A real-brand kit photo was flagged and removed** (a national-team shirt with a manufacturer logo and federation crest). Seed images must be fictional: an invented crest, no text, no brands.
+  Real kits the user owns are fine only for their own local `/sell` testing, never in commits, the demo or the video.
 
 ## Open questions (for you)
 1. **Git:** repo on `main`, remote `origin` = https://github.com/ozcarrr/KitSeuwab.git. Per your global

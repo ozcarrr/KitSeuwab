@@ -48,8 +48,20 @@ export function getConfig() {
     /** Refuse live starts when account credits are at or below this. */
     creditFloor: intEnv("CREDIT_FLOOR", 5),
     /** Public HTTPS origin used to hand static garment/model images to Clothsy by URL. */
-    publicBaseUrl: (process.env.PUBLIC_BASE_URL ?? "").replace(/\/+$/, ""),
+    publicBaseUrl: publicBaseUrl(),
   };
+}
+
+/**
+ * PUBLIC_BASE_URL if set. Otherwise, on Vercel, the project's production domain (public under
+ * Standard Deployment Protection): Vercel doesn't bundle /public into functions, so the local
+ * "read from /public and upload" fallback only works in `next dev` / `next start`.
+ */
+function publicBaseUrl(): string {
+  const explicit = (process.env.PUBLIC_BASE_URL ?? "").trim().replace(/\/+$/, "");
+  if (explicit) return explicit;
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return process.env.VERCEL && vercelProd ? `https://${vercelProd}` : "";
 }
 
 /** One credit per successful try-on; failed ones are refunded by Clothsy. */
